@@ -1,0 +1,94 @@
+from time import sleep
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.common.exceptions import NoSuchElementException
+from selenium.common.exceptions import ElementClickInterceptedException, StaleElementReferenceException
+
+# Replace with your phone number
+PHONE = "YOUR_PHONE_NUMBER"  # TODO: Replace this with your actual phone number
+
+chrome_options = webdriver.ChromeOptions()
+chrome_options.add_experimental_option("detach", True)
+driver = webdriver.Chrome(options=chrome_options)
+
+driver.get("https://tinder.com")
+
+
+def login_tinder():
+    # Wait 5 seconds before attempting access the login screen
+    sleep(5)
+    # Find the login button and click it
+    login = driver.find_element(By.XPATH, '/html/body/div[1]/div/div[1]/div/main/div[1]/div/div/div/div/div[1]/div[3]/div/div[2]/button')
+    login.click()
+    sleep(5)
+    # Click the Login through phone option
+    phone_login = driver.find_element(By.XPATH, value='/html/body/div[2]/div/div/div/div[2]/div/div/div[2]/div[2]/span/div[3]/button')
+    phone_login.click()
+
+    try:
+        phone_number = driver.find_element(By.XPATH, value='/html/body/div[2]/div/div[1]/div[2]/div/div[2]/div/div/div[1]/div[2]/input')
+        phone_number.send_keys(PHONE)
+        sleep(2)
+        phone_number.send_keys(Keys.ENTER)
+        print("Phone number successfully entered")
+    except NoSuchElementException:
+        print("Phone number element not found")
+
+    # Wait for captcha's and confirmation codes
+    input("Press Enter once you are your account.")
+    sleep(5)
+    try:
+        allow_notif = driver.find_element(By.XPATH, value='/html/body/div[2]/div/div[1]/div/div/div[3]/button[1]')
+        allow_notif.click()
+        sleep(2)
+        print("Button successfully clicked Allowing notifications")
+    except NoSuchElementException:
+        print("Notifications not found")
+
+    try:
+        accept_cookies = driver.find_element(By.XPATH, value='/html/body/div[2]/div/div[2]/div/div/div[1]/div[1]/button')
+        accept_cookies.click()
+        sleep(2)
+        print("Button successfully clicked Allowing cookies")
+    except NoSuchElementException:
+        print("Cookies not found")
+
+    try:
+        opt_out = driver.find_element(By.XPATH, value='/html/body/div[2]/div/div/div/div/div[3]/button[2]')
+        opt_out.click()
+        print("Button successfully clicked Opt out")
+        sleep(2)
+    except NoSuchElementException:
+        print("Opt out not found")
+
+
+def click_decline_button():
+    for i in range(100):
+        try:
+            # Find all buttons that contain the text "Nope"
+            buttons = driver.find_elements(By.XPATH, "//button[.//span[contains(text(), 'Nope')]]")
+            
+            for btn in buttons:
+                sleep(20)
+                try:
+                    btn.click()
+                    print("Click! Who's next?")
+                    return True  # Stop after clicking one
+                except (ElementClickInterceptedException, StaleElementReferenceException) as e:
+                    print("Issue clicking this button, trying next:", e)
+                    continue
+            
+            print("No suitable decline button was clickable.")
+            return False
+            
+        except Exception as e:
+            print("Failed to find decline button:", e)
+            return False
+    return False
+
+for i in range(1):
+    login_tinder()
+
+for i in range(100):
+    click_decline_button()
